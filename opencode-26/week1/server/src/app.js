@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -19,17 +20,15 @@ const allowedOrigins = (process.env.CLIENT_URL || '')
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
-    // Requests without an Origin header (CLI/server-to-server/health checks) are not browser CORS requests.
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+    // Requests without Origin are server-to-server/CLI requests, not browser CORS requests.
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error('Origin not allowed by CORS'));
   },
 }));
 app.use(express.json());
 app.use(attachUser);
 
-// General API protection, followed by a stricter Gmail-specific limiter.
 app.use('/api', apiRateLimiter);
 app.use('/api/gmail', gmailRateLimiter);
 app.use('/api/gmail/auth', gmailSensitiveRateLimiter);
