@@ -5,31 +5,30 @@ const readPositiveInt = (value, fallback) => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 
-const createLimiter = ({ windowMs, max, message }) => rateLimit({
+export const createRateLimiter = ({ windowMs, max, message }) => rateLimit({
   windowMs,
-  limit: max,
-  standardHeaders: 'draft-7',
+  max,
+  standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: message },
   handler: (_req, res) => res.status(429).json({
     success: false,
     error: message,
   }),
 });
 
-export const apiRateLimiter = createLimiter({
+export const apiRateLimiter = createRateLimiter({
   windowMs: readPositiveInt(process.env.API_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
   max: readPositiveInt(process.env.API_RATE_LIMIT_MAX, 100),
   message: 'Too many API requests. Please try again later.',
 });
 
-export const gmailRateLimiter = createLimiter({
+export const gmailRateLimiter = createRateLimiter({
   windowMs: readPositiveInt(process.env.GMAIL_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
   max: readPositiveInt(process.env.GMAIL_RATE_LIMIT_MAX, 30),
   message: 'Too many Gmail requests. Please try again later.',
 });
 
-export const gmailSensitiveRateLimiter = createLimiter({
+export const gmailSensitiveRateLimiter = createRateLimiter({
   windowMs: readPositiveInt(process.env.GMAIL_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
   max: readPositiveInt(process.env.GMAIL_SENSITIVE_RATE_LIMIT_MAX, 10),
   message: 'Too many Gmail authorization or scan requests. Please try again later.',
